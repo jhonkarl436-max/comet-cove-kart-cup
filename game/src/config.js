@@ -2,6 +2,13 @@ export const WORLD = { w: 1900, h: 1400 };
 
 export const CUP_POINTS = [15, 12, 10, 8, 6, 5, 4, 3, 2, 1, 0, 0];
 
+export const SLIPSTREAM = {
+  draftRange: 140,
+  chargeTime: 1.8,
+  boostStrength: 1.45,
+  boostDuration: 2.2
+};
+
 export const TRACKS = [
   {
     id: 'comet_cove',
@@ -226,6 +233,118 @@ export const TRACKS = [
     shortcut: { from: [500, 950], to: [1350, 1100], width: 90 },
     itemRows: [0.2, 0.5, 0.8],
     boostPads: [0.3, 0.75]
+  },
+  {
+    id: 'crystal_cavern_gp',
+    name: 'Crystal Cavern Grand Prix',
+    tagline: 'Gleaming underground crystal caves and glowing mineral veins.',
+    laps: 3,
+    width: 170,
+    weather: 'crystal-glow',
+    cup: 'Aurora Cup',
+    theme: {
+      sky: '#1E1B4B',
+      ground: '#312E81',
+      groundAlt: '#1E1B4B',
+      road: '#374151',
+      roadAlt: '#1F2937',
+      edgeA: '#A855F7',
+      edgeB: '#38BDF8',
+      accent: '#C084FC',
+      decor: 'rock'
+    },
+    points: [
+      [950, 1200], [1300, 1100], [1600, 850], [1700, 600],
+      [1550, 350], [1250, 200], [950, 250], [650, 200],
+      [350, 400], [200, 700], [450, 950], [700, 1150]
+    ],
+    shortcut: { from: [350, 400], to: [1250, 200], width: 90 },
+    itemRows: [0.25, 0.55, 0.85],
+    boostPads: [0.2, 0.7]
+  },
+  {
+    id: 'sakura_speedway',
+    name: 'Sakura Speedway',
+    tagline: 'Serene cherry blossom gardens under falling pink petals.',
+    laps: 3,
+    width: 170,
+    weather: 'petal-fall',
+    cup: 'Aurora Cup',
+    theme: {
+      sky: '#FCE7F3',
+      ground: '#059669',
+      groundAlt: '#047857',
+      road: '#4B5563',
+      roadAlt: '#374151',
+      edgeA: '#F472B6',
+      edgeB: '#FBCFE8',
+      accent: '#EC4899',
+      decor: 'pine'
+    },
+    points: [
+      [950, 1250], [1350, 1150], [1650, 900], [1700, 600],
+      [1500, 350], [1150, 200], [950, 300], [750, 200],
+      [400, 350], [250, 700], [450, 1000], [700, 1200]
+    ],
+    shortcut: { from: [400, 350], to: [1150, 200], width: 90 },
+    itemRows: [0.3, 0.6, 0.9],
+    boostPads: [0.25, 0.75]
+  },
+  {
+    id: 'glacier_bay_iceway',
+    name: 'Glacier Bay Iceway',
+    tagline: 'Frozen coastal bay with towering icebergs and slippery slopes.',
+    laps: 3,
+    width: 175,
+    weather: 'snow',
+    cup: 'Aurora Cup',
+    theme: {
+      sky: '#E0F2FE',
+      ground: '#BAE6FD',
+      groundAlt: '#7DD3FC',
+      road: '#475569',
+      roadAlt: '#334155',
+      edgeA: '#38BDF8',
+      edgeB: '#FFFFFF',
+      accent: '#0EA5E9',
+      decor: 'pine'
+    },
+    points: [
+      [950, 200], [1300, 300], [1600, 550], [1650, 850],
+      [1450, 1150], [1100, 1250], [950, 1100], [800, 1250],
+      [450, 1100], [300, 750], [500, 450], [750, 250]
+    ],
+    shortcut: { from: [300, 750], to: [1100, 1250], width: 90 },
+    itemRows: [0.2, 0.5, 0.8],
+    boostPads: [0.3, 0.7]
+  },
+  {
+    id: 'solar_eclipse_speedway',
+    name: 'Solar Eclipse Speedway',
+    tagline: 'Mystical desert dunes shrouded in total solar eclipse shadow.',
+    laps: 3,
+    width: 165,
+    weather: 'eclipse',
+    cup: 'Aurora Cup',
+    theme: {
+      sky: '#311042',
+      ground: '#9A3412',
+      groundAlt: '#7C2D12',
+      road: '#292524',
+      roadAlt: '#1C1917',
+      edgeA: '#F59E0B',
+      edgeB: '#A855F7',
+      accent: '#F97316',
+      decor: 'rock'
+    },
+    points: [
+      [950, 1200], [1400, 1100], [1650, 850], [1600, 550],
+      [1700, 300], [1150, 180], [950, 320], [750, 180],
+      [300, 350], [200, 700], [450, 1000], [700, 1150]
+    ],
+    shortcut: { from: [300, 350], to: [1150, 180], width: 90 },
+    itemRows: [0.25, 0.55, 0.85],
+    boostPads: [0.2, 0.8]
   }
 ];
 
@@ -484,14 +603,50 @@ export const ITEMS = [
     desc: 'Grants brief flight over off-track slowdowns.',
     rarity: 'epic',
     weight: 0.88
+  },
+  {
+    id: 'comet_trail_charge',
+    name: 'Comet Trail Charge',
+    icon: '💫',
+    color: '#8B5CF6',
+    desc: 'Instant slipstream charge for a sudden burst of speed.',
+    rarity: 'common',
+    weight: 0.45
+  },
+  {
+    id: 'gravity_well',
+    name: 'Gravity Well',
+    icon: '🕳️',
+    color: '#3B82F6',
+    desc: 'Deploys a gravitational vortex that slows karts ahead in a zone.',
+    rarity: 'rare',
+    weight: 0.7
+  },
+  {
+    id: 'starlight_sprint',
+    name: 'Starlight Sprint',
+    icon: '🌟',
+    color: '#FCD34D',
+    desc: 'Enhances top speed and grip for precision cornering.',
+    rarity: 'rare',
+    weight: 0.65
+  },
+  {
+    id: 'tidal_wave',
+    name: 'Tidal Wave',
+    icon: '🌊',
+    color: '#0284C7',
+    desc: 'Summons a rushing tidal wave that pushes nearby rivals sideways.',
+    rarity: 'epic',
+    weight: 0.85
   }
 ];
 
 export const CUP_STATS = {
-  tracks: 8,
+  tracks: 12,
   racers: 12,
-  items: 16,
+  items: 20,
   laps: 3,
   shortcutsPerTrack: 1,
-  cups: 2
+  cups: 3
 };

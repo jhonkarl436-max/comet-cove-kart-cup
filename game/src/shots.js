@@ -34,9 +34,9 @@ export function applyShot(state, name) {
     }
     standings(state);
   } else if (name === 'race') {
-    // Coral Bay Boardwalk (new track, index 6)
-    const trackDef = TRACKS[6];
-    state.trackIndex = 6;
+    // Crystal Cavern Grand Prix (new track, index 8)
+    const trackDef = TRACKS[8];
+    state.trackIndex = 8;
     state.def = trackDef;
     state.track = buildTrack(trackDef);
 
@@ -46,15 +46,17 @@ export function applyShot(state, name) {
     const numKarts = state.karts.length;
 
     state.phase = 'race';
-    state.time = 74.3;
+    state.time = 84.6;
     state.message = 'LAP 2';
     state.messageT = 2.0;
 
-    const baseIdx = Math.floor(0.32 * nSamples) % nSamples;
+    const baseIdx = Math.floor(0.35 * nSamples) % nSamples;
     const player = state.karts[0];
     player.lap = 2;
     player.place = 3;
-    player.bestLap = 57.4;
+    player.bestLap = 56.4;
+    player.trailCharge = 0.85; // Visibly charging comet trail meter
+    player.driftCharge = 0.55; // Gold tier drift sparks / meter charging
 
     const ranks = [...state.karts];
     const otherKarts = ranks.filter(k => k !== player);
@@ -62,10 +64,10 @@ export function applyShot(state, name) {
 
     for (let r = 0; r < numKarts; r++) {
       const kart = sortedRanks[r];
-      const offsetDist = (3 - r) * 25;
+      const offsetDist = (3 - r) * 26;
       const idx = (baseIdx + Math.round(offsetDist / 5) + nSamples) % nSamples;
       const s = samples[idx];
-      const lateral = (r % 2 === 0 ? 1 : -1) * (20 + (r % 3) * 7);
+      const lateral = (r % 2 === 0 ? 1 : -1) * (22 + (r % 3) * 8);
 
       kart.sampleIdx = idx;
       kart._prevSampleIdx = idx;
@@ -74,50 +76,49 @@ export function applyShot(state, name) {
       kart.angle = Math.atan2(s.ty, s.tx);
       kart.lap = 2;
       kart.progress = (kart.lap - 1) * total + s.s + (11 - r) * 8;
-      kart.speed = 310 + (11 - r) * 2;
+      kart.speed = 320 + (11 - r) * 2;
       kart.finished = false;
       kart.place = r + 1;
     }
 
     player.item = 'triple_boost';
     player.drift = 1;
-    player.driftCharge = 0.9; // Gold tier drift sparks
-    player.boostT = 1.5;
-    player.speed = 325;
+    player.boostT = 1.8;
+    player.speed = 330;
     player.place = 3;
 
     state.pickups = [
-      { x: samples[Math.floor((baseIdx + 10) % nSamples)].x, y: samples[Math.floor((baseIdx + 10) % nSamples)].y, taken: false },
-      { x: samples[Math.floor((baseIdx + 45) % nSamples)].x, y: samples[Math.floor((baseIdx + 45) % nSamples)].y, taken: false }
+      { x: samples[Math.floor((baseIdx + 12) % nSamples)].x, y: samples[Math.floor((baseIdx + 12) % nSamples)].y, taken: false },
+      { x: samples[Math.floor((baseIdx + 48) % nSamples)].x, y: samples[Math.floor((baseIdx + 48) % nSamples)].y, taken: false }
     ];
 
-    sortedRanks[0].boostT = 0.8;
+    sortedRanks[0].boostT = 0.9;
     state.projectiles.push({
-      x: samples[(baseIdx + 15) % nSamples].x,
-      y: samples[(baseIdx + 15) % nSamples].y,
+      x: samples[(baseIdx + 18) % nSamples].x,
+      y: samples[(baseIdx + 18) % nSamples].y,
       target: player,
-      speed: 480,
+      speed: 490,
       fromKart: sortedRanks[0]
     });
 
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < 30; i++) {
       state.particles.push({
-        x: player.x + (state.rng() - 0.5) * 40,
-        y: player.y + (state.rng() - 0.5) * 40,
-        vx: (state.rng() - 0.5) * 50,
-        vy: (state.rng() - 0.5) * 50,
-        life: 0.5,
-        color: '#FFD700',
-        size: 4
+        x: player.x + (state.rng() - 0.5) * 45,
+        y: player.y + (state.rng() - 0.5) * 45,
+        vx: (state.rng() - 0.5) * 60,
+        vy: (state.rng() - 0.5) * 60,
+        life: 0.6,
+        color: '#00FFFF',
+        size: 5
       });
     }
 
     standings(state);
     state._cam = { x: player.x, y: player.y };
   } else if (name === 'item') {
-    // Verdant Volcano Rim (new track, index 7) with meteor_shower
-    const trackDef = TRACKS[7];
-    state.trackIndex = 7;
+    // Sakura Speedway (new track, index 9) with slingshot banner & new item
+    const trackDef = TRACKS[9];
+    state.trackIndex = 9;
     state.def = trackDef;
     state.track = buildTrack(trackDef);
 
@@ -127,15 +128,18 @@ export function applyShot(state, name) {
     const numKarts = state.karts.length;
 
     state.phase = 'race';
-    state.time = 141.8;
-    state.message = 'FINAL LAP!';
-    state.messageT = 2.5;
+    state.time = 154.2;
+    state.message = 'COMET TRAIL CHARGED - SLINGSHOT!';
+    state.messageT = 4.0;
 
-    const baseIdx = Math.floor(0.68 * nSamples) % nSamples;
+    const baseIdx = Math.floor(0.72 * nSamples) % nSamples;
     const player = state.karts[0];
     player.lap = 3;
     player.place = 1;
-    player.bestLap = 56.8;
+    player.bestLap = 55.6;
+    player.trailCharge = 1.0;
+    player.boostT = 2.5;
+    player.speed = 355;
 
     const ranks = [...state.karts];
     const otherKarts = ranks.filter(k => k !== player);
@@ -143,10 +147,10 @@ export function applyShot(state, name) {
 
     for (let r = 0; r < numKarts; r++) {
       const kart = sortedRanks[r];
-      const offsetDist = (1 - r) * 25;
+      const offsetDist = (1 - r) * 28;
       const idx = (baseIdx + Math.round(offsetDist / 5) + nSamples) % nSamples;
       const s = samples[idx];
-      const lateral = (r % 2 === 0 ? -1 : 1) * (20 + (r % 3) * 7);
+      const lateral = (r % 2 === 0 ? -1 : 1) * (20 + (r % 3) * 8);
 
       kart.sampleIdx = idx;
       kart._prevSampleIdx = idx;
@@ -155,36 +159,39 @@ export function applyShot(state, name) {
       kart.angle = Math.atan2(s.ty, s.tx);
       kart.lap = 3;
       kart.progress = (kart.lap - 1) * total + s.s + (11 - r) * 8;
-      kart.speed = 320;
+      kart.speed = 325;
       kart.finished = false;
       kart.place = r + 1;
     }
 
-    player.item = 'meteor_shower';
-    player.boostT = 1.2;
+    player.item = 'comet_trail_charge'; // Readable item name and description
 
     state.pickups = [
-      { x: samples[Math.floor((baseIdx + 12) % nSamples)].x, y: samples[Math.floor((baseIdx + 12) % nSamples)].y, taken: false },
-      { x: samples[Math.floor((baseIdx + 50) % nSamples)].x, y: samples[Math.floor((baseIdx + 50) % nSamples)].y, taken: false }
+      { x: samples[Math.floor((baseIdx + 15) % nSamples)].x, y: samples[Math.floor((baseIdx + 15) % nSamples)].y, taken: false },
+      { x: samples[Math.floor((baseIdx + 55) % nSamples)].x, y: samples[Math.floor((baseIdx + 55) % nSamples)].y, taken: false }
     ];
 
     const rivalAhead = sortedRanks[1];
-    rivalAhead.spinT = 1.0;
+    rivalAhead.spinT = 0.8;
 
-    const rivalShield = sortedRanks[2];
-    rivalShield.shieldT = 4.0;
-
-    state.frostPatches.push({
-      x: player.x - Math.cos(player.angle) * 45,
-      y: player.y - Math.sin(player.angle) * 45
-    });
+    for (let i = 0; i < 40; i++) {
+      state.particles.push({
+        x: player.x + (state.rng() - 0.5) * 60,
+        y: player.y + (state.rng() - 0.5) * 60,
+        vx: (state.rng() - 0.5) * 80,
+        vy: (state.rng() - 0.5) * 80,
+        life: 0.8,
+        color: '#FFD700',
+        size: 6
+      });
+    }
 
     standings(state);
     state._cam = { x: player.x, y: player.y };
   } else if (name === 'finish') {
-    // Neon Skyline (index 5)
-    const trackDef = TRACKS[5];
-    state.trackIndex = 5;
+    // Solar Eclipse Speedway (new track, index 11)
+    const trackDef = TRACKS[11];
+    state.trackIndex = 11;
     state.def = trackDef;
     state.track = buildTrack(trackDef);
 
@@ -193,17 +200,17 @@ export function applyShot(state, name) {
     const numKarts = state.karts.length;
 
     state.phase = 'results';
-    state.time = 186.4;
-    state.message = 'FINISH!';
+    state.time = 184.5;
+    state.message = 'CHAMPIONSHIP FINISH!';
     state.messageT = 6.0;
 
     const player = state.karts[0];
     player.finished = true;
-    player.finishTime = 180.2;
+    player.finishTime = 178.4;
     player.lap = 3;
     player.place = 1;
-    player.bestLap = 56.2;
-    const sFinish = samples[10];
+    player.bestLap = 55.2;
+    const sFinish = samples[12];
     player.x = sFinish.x;
     player.y = sFinish.y;
     player.angle = Math.atan2(sFinish.ty, sFinish.tx);
@@ -211,12 +218,12 @@ export function applyShot(state, name) {
     for (let i = 1; i < numKarts; i++) {
       const k = state.karts[i];
       k.finished = true;
-      k.finishTime = 180.2 + i * 0.9 + state.rng() * 0.3;
+      k.finishTime = 178.4 + i * 0.8 + state.rng() * 0.4;
       k.lap = 3;
       k.place = i + 1;
-      const sOff = samples[(10 + i * 5) % nSamples];
-      k.x = sOff.x + sOff.nx * ((i % 2 === 0 ? 1 : -1) * 20);
-      k.y = sOff.y + sOff.ny * ((i % 2 === 0 ? 1 : -1) * 20);
+      const sOff = samples[(12 + i * 5) % nSamples];
+      k.x = sOff.x + sOff.nx * ((i % 2 === 0 ? 1 : -1) * 22);
+      k.y = sOff.y + sOff.ny * ((i % 2 === 0 ? 1 : -1) * 22);
       k.angle = Math.atan2(sOff.ty, sOff.tx);
     }
 
@@ -225,6 +232,19 @@ export function applyShot(state, name) {
     for (let i = 0; i < numKarts; i++) {
       const k = finalStandings[i];
       state.cupPoints[k.i] = CUP_POINTS[i] || 0;
+    }
+
+    // Confetti particles for podium celebration
+    for (let i = 0; i < 90; i++) {
+      state.particles.push({
+        x: state.rng() * 1900,
+        y: state.rng() * 1400,
+        vx: (state.rng() - 0.5) * 50,
+        vy: state.rng() * 70 + 20,
+        life: 4.0 + state.rng() * 2.0,
+        color: ['#FFD700', '#00FFFF', '#FF4500', '#9400D3', '#00FF00', '#FF69B4', '#38BDF8'][Math.floor(state.rng() * 7)],
+        size: 5 + state.rng() * 6
+      });
     }
 
     state._cam = { x: player.x, y: player.y };

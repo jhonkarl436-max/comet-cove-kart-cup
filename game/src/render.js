@@ -888,22 +888,32 @@ export function draw(ctx, W, H, state, ui) {
   if (isMenu) {
     ctx.save();
 
-    drawText(ctx, "COMET COVE KART CUP", W / 2, 35, "bold 38px sans-serif", "#FACC15", "center");
-    drawText(ctx, "High-Speed Interstellar Racing Championship", W / 2, 63, "bold 12px sans-serif", "#38BDF8", "center");
+    // Solid dark background box for top header so no scenery behind text
+    ctx.fillStyle = 'rgba(11, 19, 43, 0.98)';
+    ctx.fillRect(0, 0, W, 145);
 
-    const statsStr = "8 TRACKS - 12 RACERS - 16 ITEMS - 3 LAPS - 2 CUPS - A SHORTCUT ON EVERY TRACK";
-    const stripW = 860, stripH = 26;
+    drawText(ctx, "COMET COVE KART CUP", W / 2, 38, "bold 44px sans-serif", "#FACC15", "center");
+    
+    // Subtitle banner with no scenery behind text
+    const subW = 820, subH = 28;
+    roundRect(ctx, W/2 - subW/2, 58, subW, subH, 6, 'rgba(30, 41, 59, 0.95)', '#00FFFF', 1.5);
+    drawText(ctx, "RIDE THE COMET TRAIL - DRAFT, CHARGE, SLINGSHOT PAST!", W / 2, 72, "bold 14px sans-serif", "#00FFFF", "center");
+
+    // Depth strip large bold exactly
+    const statsStr = "12 TRACKS - 12 RACERS - 20 ITEMS - 3 LAPS - 3 CUPS - A SHORTCUT ON EVERY TRACK";
+    const stripW = 900, stripH = 30;
     const stripX = W / 2 - stripW / 2;
-    const stripY = 75;
-    roundRect(ctx, stripX, stripY, stripW, stripH, 6, 'rgba(30, 41, 59, 0.9)', '#38BDF8', 1.5);
-    drawText(ctx, statsStr, W / 2, stripY + stripH / 2, "bold 12px sans-serif", "#FACC15", "center");
+    const stripY = 96;
+    roundRect(ctx, stripX, stripY, stripW, stripH, 8, 'rgba(15, 23, 42, 0.98)', '#FACC15', 2);
+    drawText(ctx, statsStr, W / 2, stripY + stripH / 2, "bold 13px sans-serif", "#FACC15", "center");
 
-    const cardW = 270, cardH = 40;
-    const cardGapX = 14;
-    const cardGapY = 6;
+    // 12 track cards in 3 rows of 4
+    const cardW = 275, cardH = 38;
+    const cardGapX = 12;
+    const cardGapY = 5;
     const totalRowW = 4 * cardW + 3 * cardGapX;
     const trackStartX = W / 2 - totalRowW / 2;
-    const trackStartY = 110;
+    const trackStartY = 138;
     const selectedTrack = ui.menuTrack !== undefined ? ui.menuTrack : 0;
 
     for (let i = 0; i < TRACKS.length; i++) {
@@ -914,33 +924,34 @@ export function draw(ctx, W, H, state, ui) {
       const cy = trackStartY + row * (cardH + cardGapY);
       const isSel = i === selectedTrack;
 
-      roundRect(ctx, cx, cy, cardW, cardH, 6, isSel ? 'rgba(30, 41, 59, 0.95)' : 'rgba(15, 23, 42, 0.85)', isSel ? '#FACC15' : '#475569', isSel ? 2 : 1);
+      roundRect(ctx, cx, cy, cardW, cardH, 6, isSel ? 'rgba(30, 41, 59, 0.98)' : 'rgba(15, 23, 42, 0.9)', isSel ? '#FACC15' : '#475569', isSel ? 2 : 1);
       
-      const trackLabel = `${i + 1}. ${t.name} (${t.weather.toUpperCase()})`;
+      const trackLabel = `${i + 1}. ${t.name} (${t.cup || t.weather})`;
       drawText(ctx, trackLabel, cx + cardW / 2, cy + cardH / 2, "bold 11px sans-serif", isSel ? "#FFFFFF" : "#CBD5E1", "center");
     }
 
-    const itemW = 134, itemH = 30;
-    const itemGapX = 8;
-    const itemGapY = 5;
-    const totalItemRowW = 8 * itemW + 7 * itemGapX;
+    // 20-item guide in 2 rows of 10
+    const itemW = 108, itemH = 26;
+    const itemGapX = 6;
+    const itemGapY = 4;
+    const totalItemRowW = 10 * itemW + 9 * itemGapX;
     const itemStartX = W / 2 - totalItemRowW / 2;
-    const itemStartY = H - 142;
+    const itemStartY = H - 118;
 
-    roundRect(ctx, itemStartX - 10, itemStartY - 4, totalItemRowW + 20, 2 * (itemH + itemGapY) + 2, 8, 'rgba(15, 23, 42, 0.9)', '#334155', 1.5);
+    roundRect(ctx, itemStartX - 10, itemStartY - 6, totalItemRowW + 20, 2 * (itemH + itemGapY) + 8, 8, 'rgba(15, 23, 42, 0.95)', '#334155', 1.5);
 
     for (let j = 0; j < ITEMS.length; j++) {
       const it = ITEMS[j];
-      const row = Math.floor(j / 8);
-      const col = j % 8;
+      const row = Math.floor(j / 10);
+      const col = j % 10;
       const ix = itemStartX + col * (itemW + itemGapX);
       const iy = itemStartY + row * (itemH + itemGapY);
 
-      drawText(ctx, `${it.icon} ${it.name}`, ix + itemW / 2, iy + itemH / 2, "bold 11px sans-serif", "#FFFFFF", "center");
+      drawText(ctx, `${it.icon} ${it.name}`, ix + itemW / 2, iy + itemH / 2, "bold 10px sans-serif", "#FFFFFF", "center");
     }
 
-    drawText(ctx, "PRESS ENTER TO RACE", W / 2, H - 52, "bold 24px sans-serif", "#38BDF8", "center");
-    drawText(ctx, "Arrows / WASD: Drive · SHIFT: Drift · SPACE: Use Item", W / 2, H - 22, "bold 11px sans-serif", "#94A3B8", "center");
+    drawText(ctx, "PRESS ENTER TO RACE", W / 2, H - 42, "bold 22px sans-serif", "#38BDF8", "center");
+    drawText(ctx, "Arrows / WASD: Drive · SHIFT: Drift · SPACE: Use Item", W / 2, H - 18, "bold 11px sans-serif", "#94A3B8", "center");
 
     ctx.restore();
   }

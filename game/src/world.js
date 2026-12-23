@@ -169,6 +169,11 @@ export function createRace(trackIdx, seed, cupPoints) {
       coinMagnetT: 0,
       mirrorT: 0,
       phoenixT: 0,
+      trailCharge: 0,
+      draftingTarget: null,
+      slingshotT: 0,
+      invulnerableT: 0,
+      starlightT: 0,
       drift: 0,
       driftCharge: 0,
       offroad: false,
@@ -231,6 +236,7 @@ export function createRace(trackIdx, seed, cupPoints) {
     projectiles: [],
     slicks: [],
     frostPatches: [],
+    gravityWells: [],
     particles: [],
     cupPoints: cupPoints || Array(12).fill(0),
     results: null,
@@ -269,11 +275,11 @@ function awardItem(state, kart) {
   const rng = state.rng;
   let pool;
   if (place >= 9) {
-    pool = ['rocket_ride', 'star', 'storm', 'triple_boost', 'comet', 'frost_patch', 'meteor_shower', 'warp_gate', 'magnet_storm', 'phoenix_wings'];
+    pool = ['rocket_ride', 'star', 'storm', 'triple_boost', 'comet', 'frost_patch', 'meteor_shower', 'warp_gate', 'magnet_storm', 'phoenix_wings', 'comet_trail_charge', 'gravity_well', 'starlight_sprint', 'tidal_wave'];
   } else if (place >= 5) {
-    pool = ['boost', 'comet', 'slick', 'shield', 'triple_boost', 'magnet', 'coin_magnet', 'frost_patch', 'meteor_shower', 'warp_gate', 'magnet_storm', 'phoenix_wings'];
+    pool = ['boost', 'comet', 'slick', 'shield', 'triple_boost', 'magnet', 'coin_magnet', 'frost_patch', 'meteor_shower', 'warp_gate', 'magnet_storm', 'phoenix_wings', 'comet_trail_charge', 'gravity_well', 'starlight_sprint', 'tidal_wave'];
   } else {
-    pool = ['shield', 'slick', 'mirror_shield', 'boost', 'coin_magnet', 'magnet', 'warp_gate', 'phoenix_wings'];
+    pool = ['shield', 'slick', 'mirror_shield', 'boost', 'coin_magnet', 'magnet', 'warp_gate', 'phoenix_wings', 'comet_trail_charge', 'starlight_sprint'];
   }
   const item = pool[Math.floor(rng() * pool.length)];
   kart.item = item;
@@ -349,7 +355,7 @@ function useItem(state, kart) {
   } else if (item === 'storm') {
     for (const k of state.karts) {
       if (k.place < kart.place) {
-        if (k.shieldT <= 0 && k.starT <= 0 && k.phoenixT <= 0) {
+        if (k.shieldT <= 0 && k.starT <= 0 && k.phoenixT <= 0 && k.invulnerableT <= 0) {
           k.slowT = 2.2;
           k.spinT = 0.5;
         }
@@ -464,6 +470,58 @@ function useItem(state, kart) {
       state.message = "PHOENIX WINGS!";
       state.messageT = 1.5;
     }
+  } else if (item === 'comet_trail_charge') {
+    kart.trailCharge = 1.0;
+    kart.slingshotT = 2.2;
+    kart.boostT = Math.max(kart.boostT, 2.2);
+    kart.invulnerableT = 2.0;
+    kart.trailCharge = 0;
+    if (kart.isPlayer) {
+      state.message = "COMET TRAIL CHARGE!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'gravity_well') {
+    state.gravityWells.push({
+      x: kart.x + Math.cos(kart.angle) * 100,
+      y: kart.y + Math.sin(kart.angle) * 100,
+      radius: 120,
+      timer: 5.0
+    });
+    for (const k of state.karts) {
+      if (k.place < kart.place && Math.hypot(k.x - kart.x, k.y - kart.y) < 350) {
+        if (k.shieldT <= 0 && k.starT <= 0 && k.phoenixT <= 0 && k.invulnerableT <= 0) {
+          k.slowT = Math.max(k.slowT, 2.5);
+          k.speed *= 0.6;
+        }
+      }
+    }
+    if (kart.isPlayer) {
+      state.message = "GRAVITY WELL!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'starlight_sprint') {
+    kart.starlightT = 6.0;
+    kart.boostT = Math.max(kart.boostT, 3.0);
+    if (kart.isPlayer) {
+      state.message = "STARLIGHT SPRINT!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'tidal_wave') {
+    for (const k of state.karts) {
+      if (k !== kart && Math.hypot(k.x - kart.x, k.y - kart.y) < 320) {
+        const perp = kart.angle + (state.rng() > 0.5 ? Math.PI / 2 : -Math.PI / 2);
+        k.x += Math.cos(perp) * 110;
+        k.y += Math.sin(perp) * 110;
+        if (k.shieldT <= 0 && k.starT <= 0 && k.phoenixT <= 0 && k.invulnerableT <= 0) {
+          k.spinT = Math.max(k.spinT, 1.2);
+          k.slowT = Math.max(k.slowT, 2.0);
+        }
+      }
+    }
+    if (kart.isPlayer) {
+      state.message = "TIDAL WAVE!";
+      state.messageT = 1.5;
+    }
   }
 }
 
@@ -551,7 +609,7 @@ export function stepRace(state, input, dt) {
     const dy = target.y - proj.y;
     const dist = Math.hypot(dx, dy);
     if (dist < 20) {
-      if (target.shieldT <= 0 && target.starT <= 0 && target.phoenixT <= 0) {
+      if (target.shieldT <= 0 && target.starT <= 0 && target.phoenixT <= 0 && target.invulnerableT <= 0) {
         target.spinT = Math.max(target.spinT, 1.3);
         if (target.isPlayer) {
           state.message = "You got spun!";
@@ -562,6 +620,25 @@ export function stepRace(state, input, dt) {
     } else {
       proj.x += (dx / dist) * proj.speed * dt;
       proj.y += (dy / dist) * proj.speed * dt;
+    }
+  }
+
+  // Update gravity wells
+  if (!state.gravityWells) state.gravityWells = [];
+  for (let i = state.gravityWells.length - 1; i >= 0; i--) {
+    const gw = state.gravityWells[i];
+    gw.timer -= dt;
+    if (gw.timer <= 0) {
+      state.gravityWells.splice(i, 1);
+      continue;
+    }
+    for (const k of state.karts) {
+      if (!k.finished && Math.hypot(k.x - gw.x, k.y - gw.y) < gw.radius) {
+        k.speed *= 0.95;
+        k.slowT = Math.max(k.slowT, 1.0);
+        gw.x += (k.x - gw.x) * 0.1 * dt;
+        gw.y += (k.y - gw.y) * 0.1 * dt;
+      }
     }
   }
 
@@ -578,6 +655,60 @@ export function stepRace(state, input, dt) {
     kart.coinMagnetT = Math.max(0, kart.coinMagnetT - dt);
     kart.mirrorT = Math.max(0, kart.mirrorT - dt);
     kart.phoenixT = Math.max(0, kart.phoenixT - dt);
+    kart.slingshotT = Math.max(0, kart.slingshotT - dt);
+    kart.invulnerableT = Math.max(0, kart.invulnerableT - dt);
+    kart.starlightT = Math.max(0, kart.starlightT - dt);
+
+    if (kart.invulnerableT > 0 || kart.shieldT > 0 || kart.starT > 0 || kart.phoenixT > 0) {
+      kart.slowT = 0;
+      kart.spinT = 0;
+    }
+
+    // Comet trail slipstream check
+    let drafting = false;
+    let bestRival = null;
+    let minRivalDist = 160;
+
+    if (!kart.finished && state.phase === 'race') {
+      for (const rival of state.karts) {
+        if (rival === kart || rival.finished) continue;
+        const dist = Math.hypot(rival.x - kart.x, rival.y - kart.y);
+        if (dist < minRivalDist) {
+          const headingDiff = Math.abs(Math.atan2(Math.sin(rival.angle - kart.angle), Math.cos(rival.angle - kart.angle)));
+          const progressDiff = rival.progress - kart.progress;
+          if (progressDiff >= -20 && progressDiff < 200 && headingDiff < 0.9) {
+            const rx = Math.cos(rival.angle);
+            const ry = Math.sin(rival.angle);
+            const toKartX = kart.x - rival.x;
+            const toKartY = kart.y - rival.y;
+            const dot = toKartX * rx + toKartY * ry;
+            if (dot <= 20) {
+              minRivalDist = dist;
+              bestRival = rival;
+              drafting = true;
+            }
+          }
+        }
+      }
+    }
+
+    if (drafting && bestRival) {
+      kart.draftingTarget = bestRival;
+      kart.trailCharge = Math.min(1.0, kart.trailCharge + dt / 1.5);
+      if (kart.trailCharge >= 1.0) {
+        kart.trailCharge = 0;
+        kart.slingshotT = 2.2;
+        kart.boostT = Math.max(kart.boostT, 2.2);
+        kart.invulnerableT = 1.5;
+        if (kart.isPlayer) {
+          state.message = "COMET SLINGSHOT!";
+          state.messageT = 1.2;
+        }
+      }
+    } else {
+      kart.draftingTarget = null;
+      kart.trailCharge = Math.max(0, kart.trailCharge - dt * 1.0);
+    }
 
     // Triple turbo sequential trigger
     if (kart.boostT <= 0 && kart.tripleBoost > 0) {
@@ -627,7 +758,8 @@ export function stepRace(state, input, dt) {
 
     const racer = kart.racer;
     let topSpeed = racer.topSpeed;
-    if (kart.boostT > 0 || kart.starT > 0) topSpeed *= 1.45;
+    if (kart.boostT > 0 || kart.starT > 0 || kart.slingshotT > 0) topSpeed *= 1.45;
+    if (kart.starlightT > 0) topSpeed *= 1.35;
     if (kart.rocketT > 0) topSpeed *= 1.9;
     if (kart.phoenixT > 0) topSpeed *= 1.3;
     
@@ -648,6 +780,9 @@ export function stepRace(state, input, dt) {
 
     let accel = racer.accel * 130;
     let steerRate = 3.2 * racer.handling;
+    if (kart.starlightT > 0) {
+      steerRate *= 1.4;
+    }
     if (weather === 'rain' || weather === 'snow') {
       steerRate *= 0.85;
     }
