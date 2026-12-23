@@ -127,11 +127,11 @@ export function createRace(trackIdx, seed, cupPoints) {
   const s0 = track.samples[0];
 
   const karts = [];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 12; i++) {
     const row = Math.floor(i / 2);
     const col = i % 2;
-    const colOffset = (col === 0 ? 1 : -1) * 35;
-    const backDist = 20 + row * 40;
+    const colOffset = (col === 0 ? 1 : -1) * 45;
+    const backDist = 28 + row * 52 + (col === 1 ? 22 : 0);
 
     const x = s0.x - s0.tx * backDist + s0.nx * colOffset;
     const y = s0.y - s0.ty * backDist + s0.ny * colOffset;
@@ -163,6 +163,12 @@ export function createRace(trackIdx, seed, cupPoints) {
       shieldT: 0,
       starT: 0,
       slowT: 0,
+      tripleBoost: 0,
+      magnetT: 0,
+      rocketT: 0,
+      coinMagnetT: 0,
+      mirrorT: 0,
+      phoenixT: 0,
       drift: 0,
       driftCharge: 0,
       offroad: false,
@@ -172,7 +178,8 @@ export function createRace(trackIdx, seed, cupPoints) {
       aiOffset: (col === 0 ? 25 : -25) + (rng() - 0.5) * 20,
       aiSkill: racer.skill + (rng() - 0.5) * 0.1,
       aiItemDelay: 1.5 + rng() * 2.5,
-      _prevSampleIdx: sampleIdx
+      _prevSampleIdx: sampleIdx,
+      _shortcutLap: 0
     });
   }
 
@@ -223,9 +230,13 @@ export function createRace(trackIdx, seed, cupPoints) {
     boostPads,
     projectiles: [],
     slicks: [],
+    frostPatches: [],
     particles: [],
-    cupPoints: cupPoints || [0, 0, 0, 0, 0, 0, 0, 0],
-    results: null
+    cupPoints: cupPoints || Array(12).fill(0),
+    results: null,
+    activeWeather: def.weather,
+    weather: def.weather,
+    meteorTargets: []
   };
   standings(state);
   return state;
@@ -256,17 +267,19 @@ function distToSegment(px, py, x1, y1, x2, y2) {
 function awardItem(state, kart) {
   const place = kart.place;
   const rng = state.rng;
-  let pool = ['boost', 'comet', 'slick', 'shield'];
-  if (place >= 6) {
-    pool = ['star', 'storm', 'boost', 'comet'];
-  } else if (place <= 2) {
-    pool = ['slick', 'shield', 'boost', 'comet'];
+  let pool;
+  if (place >= 9) {
+    pool = ['rocket_ride', 'star', 'storm', 'triple_boost', 'comet', 'frost_patch', 'meteor_shower', 'warp_gate', 'magnet_storm', 'phoenix_wings'];
+  } else if (place >= 5) {
+    pool = ['boost', 'comet', 'slick', 'shield', 'triple_boost', 'magnet', 'coin_magnet', 'frost_patch', 'meteor_shower', 'warp_gate', 'magnet_storm', 'phoenix_wings'];
+  } else {
+    pool = ['shield', 'slick', 'mirror_shield', 'boost', 'coin_magnet', 'magnet', 'warp_gate', 'phoenix_wings'];
   }
   const item = pool[Math.floor(rng() * pool.length)];
   kart.item = item;
   kart.itemT = 0;
   if (kart.isPlayer) {
-    state.message = `${item.toUpperCase()}!`;
+    state.message = `${item.replace('_', ' ').toUpperCase()}!`;
     state.messageT = 1.5;
   }
 }
@@ -283,7 +296,6 @@ function useItem(state, kart) {
       state.messageT = 1.2;
     }
   } else if (item === 'comet') {
-    // Find kart ahead in place
     let target = null;
     for (const k of state.karts) {
       if (k.place === kart.place - 1) {
@@ -292,7 +304,6 @@ function useItem(state, kart) {
       }
     }
     if (!target) {
-      // target leader if we are leader or no one found
       for (const k of state.karts) {
         if (k.place === 1 && k !== kart) {
           target = k;
@@ -305,7 +316,7 @@ function useItem(state, kart) {
         x: kart.x,
         y: kart.y,
         target,
-        speed: 480,
+        speed: 500,
         fromKart: kart
       });
       if (kart.isPlayer) {
@@ -338,7 +349,7 @@ function useItem(state, kart) {
   } else if (item === 'storm') {
     for (const k of state.karts) {
       if (k.place < kart.place) {
-        if (k.shieldT <= 0 && k.starT <= 0) {
+        if (k.shieldT <= 0 && k.starT <= 0 && k.phoenixT <= 0) {
           k.slowT = 2.2;
           k.spinT = 0.5;
         }
@@ -346,6 +357,111 @@ function useItem(state, kart) {
     }
     if (kart.isPlayer) {
       state.message = "STORM BELL!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'triple_boost') {
+    kart.boostT = 1.5;
+    kart.tripleBoost = 2;
+    if (kart.isPlayer) {
+      state.message = "TRIPLE TURBO!";
+      state.messageT = 1.2;
+    }
+  } else if (item === 'magnet') {
+    kart.magnetT = 4.5;
+    if (kart.isPlayer) {
+      state.message = "DRAFT MAGNET!";
+      state.messageT = 1.2;
+    }
+  } else if (item === 'frost_patch') {
+    state.frostPatches.push({
+      x: kart.x - Math.cos(kart.angle) * 35,
+      y: kart.y - Math.sin(kart.angle) * 35
+    });
+    if (kart.isPlayer) {
+      state.message = "FROST TRAP!";
+      state.messageT = 1.2;
+    }
+  } else if (item === 'rocket_ride') {
+    kart.rocketT = 3.5;
+    kart.starT = 4.0;
+    kart.boostT = 3.5;
+    if (kart.isPlayer) {
+      state.message = "BULLET ROCKET!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'coin_magnet') {
+    kart.coinMagnetT = 6.0;
+    kart.boostT = 1.5;
+    if (kart.isPlayer) {
+      state.message = "RING MAGNET!";
+      state.messageT = 1.2;
+    }
+  } else if (item === 'mirror_shield') {
+    kart.mirrorT = 8.0;
+    kart.shieldT = 8.0;
+    if (kart.isPlayer) {
+      state.message = "MIRROR BARRIER!";
+      state.messageT = 1.2;
+    }
+  } else if (item === 'meteor_shower') {
+    for (const k of state.karts) {
+      if (k.place < kart.place) {
+        state.meteorTargets.push({
+          x: k.x,
+          y: k.y,
+          target: k,
+          timer: 1.2
+        });
+      }
+    }
+    if (state.meteorTargets.length === 0) {
+      for (const k of state.karts) {
+        if (k.place === 1 && k !== kart) {
+          state.meteorTargets.push({
+            x: k.x,
+            y: k.y,
+            target: k,
+            timer: 1.2
+          });
+          break;
+        }
+      }
+    }
+    if (kart.isPlayer) {
+      state.message = "METEOR SHOWER!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'warp_gate') {
+    kart.progress += 350;
+    while (kart.sampleIdx < state.track.samples.length - 1 && state.track.samples[kart.sampleIdx + 1].s <= kart.progress) {
+      kart.sampleIdx++;
+    }
+    const sample = state.track.samples[kart.sampleIdx % state.track.samples.length];
+    kart.x = sample.x + sample.nx * kart.aiOffset;
+    kart.y = sample.y + sample.ny * kart.aiOffset;
+    kart.boostT = Math.max(kart.boostT, 1.5);
+    if (kart.isPlayer) {
+      state.message = "WARP GATE!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'magnet_storm') {
+    for (const k of state.karts) {
+      if (k !== kart && Math.hypot(k.x - kart.x, k.y - kart.y) < 320) {
+        const angle = Math.atan2(k.y - kart.y, k.x - kart.x) + (state.rng() > 0.5 ? Math.PI/2 : -Math.PI/2);
+        k.x += Math.cos(angle) * 70;
+        k.y += Math.sin(angle) * 70;
+        k.spinT = Math.max(k.spinT, 0.8);
+      }
+    }
+    if (kart.isPlayer) {
+      state.message = "MAGNET STORM!";
+      state.messageT = 1.5;
+    }
+  } else if (item === 'phoenix_wings') {
+    kart.phoenixT = 5.0;
+    kart.boostT = Math.max(kart.boostT, 2.0);
+    if (kart.isPlayer) {
+      state.message = "PHOENIX WINGS!";
       state.messageT = 1.5;
     }
   }
@@ -388,6 +504,30 @@ export function stepRace(state, input, dt) {
     }
   }
 
+  // Update meteor targets
+  for (let i = state.meteorTargets.length - 1; i >= 0; i--) {
+    const mt = state.meteorTargets[i];
+    mt.timer -= dt;
+    if (mt.target && !mt.target.finished) {
+      mt.x = mt.target.x;
+      mt.y = mt.target.y;
+    }
+    if (mt.timer <= 0) {
+      const target = mt.target;
+      if (target && !target.finished) {
+        if (target.shieldT <= 0 && target.starT <= 0 && target.phoenixT <= 0) {
+          target.spinT = Math.max(target.spinT, 1.3);
+          target.slowT = Math.max(target.slowT, 2.0);
+          if (target.isPlayer) {
+            state.message = "METEOR HIT!";
+            state.messageT = 1.2;
+          }
+        }
+      }
+      state.meteorTargets.splice(i, 1);
+    }
+  }
+
   // Update projectiles
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const proj = state.projectiles[i];
@@ -396,12 +536,23 @@ export function stepRace(state, input, dt) {
       state.projectiles.splice(i, 1);
       continue;
     }
+    // Check mirror barrier reflection
+    if (target.mirrorT > 0) {
+      proj.target = proj.fromKart;
+      proj.fromKart = target;
+      target.mirrorT = 0;
+      if (target.isPlayer) {
+        state.message = "REFLECTED!";
+        state.messageT = 1.2;
+      }
+    }
+
     const dx = target.x - proj.x;
     const dy = target.y - proj.y;
     const dist = Math.hypot(dx, dy);
     if (dist < 20) {
-      if (target.shieldT <= 0 && target.starT <= 0) {
-        target.spinT = 1.4;
+      if (target.shieldT <= 0 && target.starT <= 0 && target.phoenixT <= 0) {
+        target.spinT = Math.max(target.spinT, 1.3);
         if (target.isPlayer) {
           state.message = "You got spun!";
           state.messageT = 1.5;
@@ -422,6 +573,50 @@ export function stepRace(state, input, dt) {
     kart.shieldT = Math.max(0, kart.shieldT - dt);
     kart.starT = Math.max(0, kart.starT - dt);
     kart.slowT = Math.max(0, kart.slowT - dt);
+    kart.magnetT = Math.max(0, kart.magnetT - dt);
+    kart.rocketT = Math.max(0, kart.rocketT - dt);
+    kart.coinMagnetT = Math.max(0, kart.coinMagnetT - dt);
+    kart.mirrorT = Math.max(0, kart.mirrorT - dt);
+    kart.phoenixT = Math.max(0, kart.phoenixT - dt);
+
+    // Triple turbo sequential trigger
+    if (kart.boostT <= 0 && kart.tripleBoost > 0) {
+      kart.boostT = 1.4;
+      kart.tripleBoost--;
+    }
+
+    // Draft magnet pull
+    if (kart.magnetT > 0) {
+      let targetAhead = null;
+      let minDiff = Infinity;
+      for (const k of state.karts) {
+        if (k !== kart && k.progress > kart.progress) {
+          const diff = k.progress - kart.progress;
+          if (diff < minDiff) {
+            minDiff = diff;
+            targetAhead = k;
+          }
+        }
+      }
+      if (targetAhead) {
+        const angleToTarget = Math.atan2(targetAhead.y - kart.y, targetAhead.x - kart.x);
+        kart.angle += (angleToTarget - kart.angle) * 3.0 * dt;
+        kart.speed += 70 * dt;
+      }
+    }
+
+    // Ring magnet pickup attraction
+    if (kart.coinMagnetT > 0) {
+      kart.boostT = Math.max(kart.boostT, dt + 0.1);
+      for (const p of state.pickups) {
+        if (p.taken && Math.hypot(p.x - kart.x, p.y - kart.y) < 130) {
+          if (!kart.item) {
+            p.taken = false;
+            p.respawnT = 0;
+          }
+        }
+      }
+    }
 
     if (kart.finished) {
       kart.speed *= 0.95;
@@ -433,11 +628,29 @@ export function stepRace(state, input, dt) {
     const racer = kart.racer;
     let topSpeed = racer.topSpeed;
     if (kart.boostT > 0 || kart.starT > 0) topSpeed *= 1.45;
-    if (kart.offroad) topSpeed *= 0.45;
+    if (kart.rocketT > 0) topSpeed *= 1.9;
+    if (kart.phoenixT > 0) topSpeed *= 1.3;
+    
+    if (kart.offroad) {
+      if (kart.phoenixT > 0) {
+        // Phoenix wings ignores offroad slowdown
+      } else {
+        topSpeed *= 0.45;
+      }
+    }
     if (kart.slowT > 0) topSpeed *= 0.55;
+
+    // Weather effects on physics
+    const weather = state.activeWeather;
+    if (weather === 'volcanic-ash') {
+      topSpeed *= 0.94;
+    }
 
     let accel = racer.accel * 130;
     let steerRate = 3.2 * racer.handling;
+    if (weather === 'rain' || weather === 'snow') {
+      steerRate *= 0.85;
+    }
 
     if (kart.isPlayer && state.phase === 'race') {
       const up = input.up;
@@ -470,7 +683,7 @@ export function stepRace(state, input, dt) {
         if (driftKey && steer !== 0 && Math.abs(kart.speed) > 120) {
           kart.drift = steer;
           kart.driftCharge += dt;
-          steer *= 1.5; // tighter turn
+          steer *= 1.5;
           if (state.rng() < 0.4) {
             state.particles.push({
               x: kart.x - Math.cos(kart.angle) * 15,
@@ -497,7 +710,6 @@ export function stepRace(state, input, dt) {
     } else if (!kart.isPlayer) {
       // AI Logic
       if (state.phase === 'race') {
-        // AI item usage
         if (kart.item) {
           kart.aiItemDelay -= dt;
           if (kart.aiItemDelay <= 0) {
@@ -506,22 +718,26 @@ export function stepRace(state, input, dt) {
           }
         }
 
-        // Steer towards target point on centerline ahead with aiOffset
         const targetSampleIdx = (kart.sampleIdx + 18) % state.track.samples.length;
         const targetSample = state.track.samples[targetSampleIdx];
         
-        // Avoid slicks
-        let slickAvoidX = 0;
-        let slickAvoidY = 0;
+        let hazardAvoidX = 0;
+        let hazardAvoidY = 0;
         for (const s of state.slicks) {
           if (Math.hypot(s.x - kart.x, s.y - kart.y) < 120) {
-            slickAvoidX += (kart.x - s.x) * 0.5;
-            slickAvoidY += (kart.y - s.y) * 0.5;
+            hazardAvoidX += (kart.x - s.x) * 0.5;
+            hazardAvoidY += (kart.y - s.y) * 0.5;
+          }
+        }
+        for (const f of state.frostPatches) {
+          if (Math.hypot(f.x - kart.x, f.y - kart.y) < 120) {
+            hazardAvoidX += (kart.x - f.x) * 0.5;
+            hazardAvoidY += (kart.y - f.y) * 0.5;
           }
         }
 
-        const targetX = targetSample.x + targetSample.nx * kart.aiOffset + slickAvoidX;
-        const targetY = targetSample.y + targetSample.ny * kart.aiOffset + slickAvoidY;
+        const targetX = targetSample.x + targetSample.nx * kart.aiOffset + hazardAvoidX;
+        const targetY = targetSample.y + targetSample.ny * kart.aiOffset + hazardAvoidY;
 
         const desiredAngle = Math.atan2(targetY - kart.y, targetX - kart.x);
         let angleDiff = desiredAngle - kart.angle;
@@ -532,12 +748,15 @@ export function stepRace(state, input, dt) {
           kart.angle += 10 * dt;
           kart.speed *= 0.9;
         } else {
-          kart.angle += Math.max(-steerRate, Math.min(steerRate, angleDiff * 4)) * dt;
+          if (kart.rocketT > 0) {
+            kart.angle += angleDiff * 6.0 * dt;
+          } else {
+            kart.angle += Math.max(-steerRate, Math.min(steerRate, angleDiff * 4)) * dt;
+          }
           
-          // Rubber banding & throttle
           let aiTop = topSpeed * kart.aiSkill;
-          if (kart.place > 4) aiTop *= 1.06; // trailing boost
-          if (kart.place === 1) aiTop *= 0.95; // leader slight drag
+          if (kart.place > 6) aiTop *= 1.08;
+          if (kart.place === 1) aiTop *= 0.94;
 
           if (kart.speed < aiTop) {
             kart.speed += accel * dt;
@@ -552,6 +771,16 @@ export function stepRace(state, input, dt) {
     kart.x += Math.cos(kart.angle) * kart.speed * dt;
     kart.y += Math.sin(kart.angle) * kart.speed * dt;
 
+    // Sandstorm wind gusts
+    if (weather === 'sandstorm' && state.phase === 'race') {
+      const windForce = Math.sin(state.time * 4 + kart.i) * 30;
+      const nearestSampleForWind = state.track.samples[kart.sampleIdx];
+      if (nearestSampleForWind) {
+        kart.x += nearestSampleForWind.nx * windForce * dt;
+        kart.y += nearestSampleForWind.ny * windForce * dt;
+      }
+    }
+
     // Road & Boundary test
     const nearest = nearestSample(state.track, kart.x, kart.y, kart.sampleIdx);
     kart.sampleIdx = nearest.idx;
@@ -560,6 +789,15 @@ export function stepRace(state, input, dt) {
       const sc = def.shortcut;
       if (distToSegment(kart.x, kart.y, sc.from[0], sc.from[1], sc.to[0], sc.to[1]) <= sc.width / 2) {
         onRoad = true;
+        if ((kart.boostT > 0 || kart.drift !== 0 || kart.starT > 0 || kart.rocketT > 0) && kart._shortcutLap !== kart.lap) {
+          kart.progress += 120;
+          kart.boostT = Math.max(kart.boostT, 1.0);
+          kart._shortcutLap = kart.lap;
+          if (kart.isPlayer) {
+            state.message = "SHORTCUT BOOST!";
+            state.messageT = 1.2;
+          }
+        }
       }
     }
     kart.offroad = !onRoad;
@@ -668,8 +906,8 @@ export function stepRace(state, input, dt) {
     for (let sIdx = state.slicks.length - 1; sIdx >= 0; sIdx--) {
       const slick = state.slicks[sIdx];
       if (Math.hypot(slick.x - kart.x, slick.y - kart.y) < 25) {
-        if (kart.shieldT <= 0 && kart.starT <= 0) {
-          kart.spinT = 1.2;
+        if (kart.shieldT <= 0 && kart.starT <= 0 && kart.phoenixT <= 0) {
+          kart.spinT = Math.max(kart.spinT, 1.3);
           kart.speed *= 0.5;
           if (kart.isPlayer) {
             state.message = "SPIN OUT!";
@@ -677,6 +915,22 @@ export function stepRace(state, input, dt) {
           }
         }
         state.slicks.splice(sIdx, 1);
+      }
+    }
+
+    // Frost patches collision
+    for (let fIdx = state.frostPatches.length - 1; fIdx >= 0; fIdx--) {
+      const frost = state.frostPatches[fIdx];
+      if (Math.hypot(frost.x - kart.x, frost.y - kart.y) < 25) {
+        if (kart.shieldT <= 0 && kart.starT <= 0 && kart.phoenixT <= 0) {
+          kart.spinT = Math.max(kart.spinT, 1.3);
+          kart.slowT = 2.5;
+          if (kart.isPlayer) {
+            state.message = "FROZEN!";
+            state.messageT = 1.2;
+          }
+        }
+        state.frostPatches.splice(fIdx, 1);
       }
     }
   }
@@ -699,15 +953,14 @@ export function stepRace(state, input, dt) {
         k2.x += nx * overlap * 0.5;
         k2.y += ny * overlap * 0.5;
 
-        // Speed exchange / star contact
         const tempSpeed = k1.speed;
         k1.speed = k2.speed * 0.8 + tempSpeed * 0.2;
         k2.speed = tempSpeed * 0.8 + k2.speed * 0.2;
 
-        if (k1.starT > 0 && k2.shieldT <= 0 && k2.starT <= 0) {
-          k2.spinT = 1.3;
-        } else if (k2.starT > 0 && k1.shieldT <= 0 && k1.starT <= 0) {
-          k1.spinT = 1.3;
+        if (k1.starT > 0 && k2.shieldT <= 0 && k2.starT <= 0 && k2.phoenixT <= 0) {
+          k2.spinT = Math.max(k2.spinT, 1.3);
+        } else if (k2.starT > 0 && k1.shieldT <= 0 && k1.starT <= 0 && k1.phoenixT <= 0) {
+          k1.spinT = Math.max(k1.spinT, 1.3);
         }
       }
     }

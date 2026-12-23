@@ -2,7 +2,7 @@ import { createInput } from './input.js';
 import { createRace, stepRace, standings } from './world.js';
 import { draw } from './render.js';
 import { applyShot } from './shots.js';
-import { TRACKS } from './config.js';
+import { TRACKS, CUP_POINTS } from './config.js';
 
 window.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('game');
@@ -53,13 +53,14 @@ window.addEventListener('DOMContentLoaded', () => {
   if (shot) {
     isShotMode = true;
     let shotTrackIdx = 0;
-    if (shot === 'item') shotTrackIdx = 1;
-    if (shot === 'finish') shotTrackIdx = 2;
+    if (shot === 'race') shotTrackIdx = 3;   // aurora_ridge (NEW track)
+    if (shot === 'item') shotTrackIdx = 4;   // sunbaked_dunes (NEW track)
+    if (shot === 'finish') shotTrackIdx = 5; // neon_skyline (NEW track)
     trackIdx = shotTrackIdx;
     ui.menuTrack = trackIdx;
 
     if (shot === 'finish') {
-      cupPoints = [25, 21, 18, 14, 11, 8, 5, 3];
+      cupPoints = [...CUP_POINTS];
       ui.cupPoints = cupPoints;
     }
 
