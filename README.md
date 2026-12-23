@@ -1,92 +1,79 @@
 [![make.fun · best-kart-racer-game-20261222-1600](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
 [![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/jhonkarl436-max/comet-cove-kart-cup/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
-[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/jhonkarl436-max/comet-cove-kart-cup/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
+[![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/jhonkarl436-max/comet-cove-kart-cup/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/reward?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
 
 # Comet Cove Kart Cup
 
-Fast-paced arcade racing built for the [make.fun](https://make.fun/bounty/best-kart-racer-game-20261222-1600) platform.
-
-![make.fun](https://make.fun/badge.svg)
-![rank](https://make.fun/badge/rank/best-kart-racer-game-20261222-1600/jhonkarl436-max-2.svg)
-![reward](https://make.fun/badge/reward/best-kart-racer-game-20261222-1600/jhonkarl436-max-2.svg)
+Fast-paced arcade racing built for the [make.fun](https://make.fun/bounty/best-kart-racer-game-20261222-1600) platform featuring **8 tracks across 2 cups, 12 racers, 16 items, 3 laps per race, dynamic weather per track, and a strategic shortcut on every track**.
 
 ---
 
-## How to Play
+## Controls
 
 - **Steering & Acceleration:** Arrow keys or WASD to steer and accelerate.
-- **Drifting:** Hold `Shift` while turning to initiate a drift. Charge the drift until sparks turn gold, then release `Shift` for a powerful mini-boost.
-- **Items:** Press `Space` to deploy your collected item.
-- **Menu & Flow:** Press `Enter` to start the race or advance to the next event; press `R` to restart; press `M` to return to the main menu.
+- **Drifting:** Hold `Shift` while turning to drift. Release when sparks turn gold for a turbo boost.
+- **Items:** Press `Space` to deploy your equipped item.
+- **Menu & Flow:** Press `Enter` to start/advance, `R` to restart, `M` for main menu.
 
 ---
 
-## The Cup
+## Tracks (8)
 
-Compete across 3 thrilling tracks in a Grand Prix featuring 8 competitive racers, 3 laps per race, and dynamic cup scoring.
+1. **Comet Cove Circuit** — Sunny teal coastlines and swaying palm trees. (*Weather: Clear*, Comet Cup)
+2. **Ember Peak Switchbacks** — Dark volcanic rock with bubbling lava flows. (*Weather: Volcanic Ash*, Comet Cup)
+3. **Moonlit Harbor Grand Prix** — Bustling night port glowing with neon lights. (*Weather: Neon Night*, Comet Cup)
+4. **Aurora Ridge Frostway** — Gleaming snowfields under dancing northern lights. (*Weather: Aurora*, Comet Cup)
+5. **Sunbaked Dunes Canyon** — Arid sandstone canyons and blazing desert sun. (*Weather: Sandstorm*, Ember Cup)
+6. **Neon Skyline Boulevard** — Cyberpunk cityscape gleaming in the midnight rain. (*Weather: Rain*, Ember Cup)
+7. **Coral Bay Boardwalk** — Sunny boardwalks along golden coastal waters at sunset. (*Weather: Sunset*, Ember Cup)
+8. **Verdant Volcano Rim** — Lush prehistoric jungles encircling an active crater. (*Weather: Volcanic Ash*, Ember Cup)
 
-### Tracks
-1. **Comet Cove Circuit** — *Sunny teal coastlines and swaying palm trees.*
-2. **Ember Peak Switchbacks** — *Dark volcanic rock with bubbling lava flows.*
-3. **Moonlit Harbor Grand Prix** — *Bustling night port glowing with neon lights.*
-
-### Racers (8)
-- You — Comet Kid
-- Aero Ace
-- Verde Viper
-- Solar Spark
-- Nebula Nomad
-- Magma Maven
-- Pink Pulsar
-- Frost Phantom
-
-### Race Format & Scoring
-- **Laps:** 3 laps per track.
-- **Cup Points:** Awarded per race position: `15`, `12`, `10`, `8`, `6`, `4`, `2`, `1` points for 1st through 8th place respectively.
+*Every track features a strategic shortcut path requiring precise drifting or boost timing.*
 
 ---
 
-## Items
+## Racers (12)
 
-Equipped with a robust comeback design, item boxes grant more potent items and extended boosts to racers trailing behind in the pack:
-
-1. **Turbo Pepper (🌶️):** Grants an explosive burst of top speed. More potent and longer lasting when trailing behind!
-2. **Comet Orb (☄️):** Fires a homing orb that relentlessly tracks and spins out the leading racer.
-3. **Oil Slick (🛢️):** Drops a slippery hazard behind your kart to trip up pursuers.
-4. **Bubble Shield (🛡️):** Envelops your kart in a protective barrier against hazards and attacks.
-5. **Comet Star (⭐):** Invincibility and blazing speed with enhanced catch-up duration when further back.
-6. **Storm Bell (🔔):** Summons thunderclouds over every opponent ahead, striking and slowing them down.
+You — Comet Kid, Aero Ace, Verde Viper, Solar Spark, Nebula Nomad, Magma Maven, Pink Pulsar, Frost Phantom, Cyber Crusader, Quantum Quake, Solaris Stride, and Void Vanguard.
 
 ---
 
-## Racing Line and Shortcuts
+## Items (16)
 
-- **Racing Line:** Maintain momentum by hugging apexes, avoiding off-road slowdowns, and chaining drift boost charges through tight hairpins.
-- **Shortcuts:** Each track features hidden or high-risk cut-through paths that require precise drifting or boost timing to clear successfully.
+1. **Turbo Pepper (🌶️):** Grants an explosive burst of top speed (stronger when trailing).
+2. **Comet Orb (☄️):** Fires a homing orb targeting the leading racer.
+3. **Oil Slick (🛢️):** Drops a slippery hazard to spin out pursuers.
+4. **Bubble Shield (🛡️):** Protective barrier against hazards and attacks.
+5. **Comet Star (⭐):** Invincibility and blazing speed with catch-up power.
+6. **Storm Bell (🔔):** Summons thunderclouds over opponents ahead to slow them down.
+7. **Triple Turbo (🚀):** Stores three successive turbo boosts.
+8. **Draft Magnet (🧲):** Pulls your kart toward the nearest racer ahead.
+9. **Frost Trap (❄️):** Deploys an icy freezing hazard.
+10. **Bullet Rocket (⚡):** Transforms your kart into an uncontrollable high-speed rocket.
+11. **Ring Magnet (🪙):** Automatically attracts nearby coins and turbo energy.
+12. **Mirror Barrier (🔮):** Reflects incoming homing orbs and hazards back at attackers.
+13. **Meteor Shower (🌠):** Hails fiery meteors down on racers ahead.
+14. **Warp Gate (🌀):** Teleports your kart forward along the track.
+15. **Magnet Storm (🧲):** Pulls nearby racers off line with a magnetic pulse.
+16. **Phoenix Wings (🦅):** Grants brief flight over off-track slowdowns.
 
 ---
 
-## Screenshots
+## The Cup & Points
 
-- `1-grid.jpg`
-- `2-race.jpg`
-- `3-item.jpg`
-- `4-finish.jpg`
+- **Format:** Grand Prix spanning 2 cups (Comet Cup and Ember Cup) across 8 tracks with 12 competing racers, 3 laps per race, dynamic weather per track, and a shortcut on every track.
+- **Cup Points:** Awarded per race position: `15`, `12`, `10`, `8`, `6`, `5`, `4`, `3`, `2`, `1`, `0`, `0` for 1st through 12th place.
 
 ---
 
-## Tech Stack
+## Running Locally
 
-- **Architecture:** Pure static files served without backend dependencies.
-- **Rendering:** HTML5 2D Canvas.
-- **Network:** Zero network requests during gameplay (fully offline client).
-- **Source Structure:** Modular ES modules split per task:
-  - `config.js` (tracks, racers, items, physics constants)
-  - `world.js` (track geometry, pathing, physics simulation)
-  - `render.js` (canvas graphics, UI, effects)
-  - `input.js` (keyboard handling)
-  - `shots.js` (screenshot harness automation)
-  - `main.js` (game loop and state management)
+1. Ensure Node.js (v22+) is installed.
+2. Run the local development server:
+   ```bash
+   node serve.ts
+   ```
+3. Open `http://localhost:8080` in your browser.
 
 ---
 
